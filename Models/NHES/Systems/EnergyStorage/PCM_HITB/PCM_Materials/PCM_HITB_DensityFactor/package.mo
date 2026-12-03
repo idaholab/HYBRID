@@ -36,12 +36,14 @@ package PCM_HITB_DensityFactor "PCM_HITB_using_sin_and_cos"
       Real d(unit = "J/(kg.K)");
       Real e(unit = "J/(kg.K)");
 
-      parameter Real A_mat[5,5] = {{T_meltmin^2,T_meltmin,sin(fT*T_meltmin), cos(fT*T_meltmin),1},
-                              {T_meltplus^2, T_meltplus, sin(fT*T_meltplus), cos(fT*T_meltplus),1},
-                              {2*T_meltmin,1,fT*cos(fT*T_meltmin),-fT*sin(fT*T_meltmin),0},
-                              {2*T_meltplus,1,fT*cos(fT*T_meltplus),-fT*sin(fT*T_meltmin),0},
-                              {(T_meltplus^3-T_meltmin^3)/3,(T_meltplus^2-T_meltmin^2)/2,-cos(fT*T_meltplus)/fT+cos(fT*T_meltmin)/fT,sin(fT*T_meltplus)/fT-sin(fT*T_meltmin)/fT,T_meltplus-T_meltmin}};
-      parameter Real b_mat[5] = {m1*T_meltmin+b1,m3*T_meltplus+b3, m1, m3, m1*(T_melt*T_melt-T_meltmin*T_meltmin)/2+b1*(T_melt-T_meltmin)+m3*(T_meltplus*T_meltplus-T_melt*T_melt)/2+b3*(T_melt-T_meltplus)+h_melt};
+      parameter Real A_mat[5,5] = {{melt_band^2,-melt_band,sin(-fT*melt_band), cos(-fT*melt_band),1},
+                              {melt_band^2, melt_band, sin(fT*melt_band), cos(fT*melt_band),1},
+                              {-2*melt_band,1,fT*cos(-fT*melt_band),-fT*sin(-fT*melt_band),0},
+                              {2*melt_band,1,fT*cos(fT*melt_band),-fT*sin(fT*melt_band),0},
+                              {2*melt_band^3/3,0,-cos(fT*melt_band)/fT+cos(-fT*melt_band)/fT,sin(fT*melt_band)/fT-sin(-fT*melt_band)/fT,2*melt_band}};
+      // cp in the band is a polynomial in x = T - T_melt: same curve as in absolute T, but the 5x5 system is
+      // well conditioned (cond ~1e2-1e5 instead of ~1e12), so h and its derivative carry no round-off noise.
+      parameter Real b_mat[5] = {m1*T_meltmin+b1,m3*T_meltplus+b3, m1, m3, m1*(T_melt*T_melt-T_meltmin*T_meltmin)/2+b1*(T_melt-T_meltmin)+m3*(T_meltplus*T_meltplus-T_melt*T_melt)/2+b3*(T_meltplus-T_melt)+h_melt};
       Real x_mat[5];
 
       Modelica.Units.SI.Temperature dTmelt = T_meltplus-T_meltmin;
@@ -56,11 +58,11 @@ package PCM_HITB_DensityFactor "PCM_HITB_using_sin_and_cos"
       Tuse:=min(max(state.T,T_meltmin),T_meltplus);
       h := h_melt*(Tuse-T_meltmin)/dTmelt+m1/2*min(T_melt^2,state.T^2)+b1*min(T_melt,state.T)+m3/2*(max(T_melt^2,state.T^2)-T_melt^2)+b3*(max(T_melt,state.T)-T_melt);
       if state.T<T_meltmin then
-        h := m1*state.T*state.T + b1*state.T;
+        h := m1/2*state.T*state.T + b1*state.T;
       elseif state.T>T_meltplus then
-        h := m3*(state.T*state.T-T_meltplus*T_meltplus)+b3*(state.T-T_meltplus) + a*(T_meltplus^3-T_meltmin^3)/3+b*(T_meltplus^2-T_meltmin^2)/2+c/fT*(cos(fT*T_meltmin)-cos(fT*T_meltplus))+d/fT*(sin(fT*T_meltplus)-sin(fT*T_meltmin))+e*(T_meltplus-T_meltmin)+m1*T_meltmin*T_meltmin+b1*T_meltmin;
+        h := m3/2*(state.T*state.T-T_meltplus*T_meltplus)+b3*(state.T-T_meltplus) + a*2*melt_band^3/3+c/fT*(cos(-fT*melt_band)-cos(fT*melt_band))+d/fT*(sin(fT*melt_band)-sin(-fT*melt_band))+e*2*melt_band+m1/2*T_meltmin*T_meltmin+b1*T_meltmin;
       else
-        h := a*(state.T^3-T_meltmin^3)/3+b*(state.T^2-T_meltmin^2)/2+c/fT*(cos(fT*T_meltmin)-cos(fT*state.T))+d/fT*(sin(fT*state.T)-sin(fT*T_meltmin))+e*(state.T-T_meltmin)+m1*T_meltmin*T_meltmin+b1*T_meltmin;
+        h := a*((state.T-T_melt)^3+melt_band^3)/3+b*((state.T-T_melt)^2-melt_band^2)/2+c/fT*(cos(-fT*melt_band)-cos(fT*(state.T-T_melt)))+d/fT*(sin(fT*(state.T-T_melt))-sin(-fT*melt_band))+e*(state.T-T_meltmin)+m1/2*T_meltmin*T_meltmin+b1*T_meltmin;
      end if;
   end specificEnthalpy;
 
@@ -96,12 +98,14 @@ package PCM_HITB_DensityFactor "PCM_HITB_using_sin_and_cos"
       Real c(unit = "J/(kg.K)");
       Real d(unit = "J/(kg.K)");
       Real e(unit = "J/(kg.K)");
-    parameter Real A_mat[5,5] = {{T_meltmin^2,T_meltmin,sin(fT*T_meltmin), cos(fT*T_meltmin),1},
-                              {T_meltplus^2, T_meltplus, sin(fT*T_meltplus), cos(fT*T_meltplus),1},
-                              {2*T_meltmin,1,fT*cos(fT*T_meltmin),-fT*sin(fT*T_meltmin),0},
-                              {2*T_meltplus,1,fT*cos(fT*T_meltplus),-fT*sin(fT*T_meltmin),0},
-                              {(T_meltplus^3-T_meltmin^3)/3,(T_meltplus^2-T_meltmin^2)/2,-cos(fT*T_meltplus)/fT+cos(fT*T_meltmin)/fT,sin(fT*T_meltplus)/fT-sin(fT*T_meltmin)/fT,T_meltplus-T_meltmin}};
-        parameter Real b_mat[5] = {m1*T_meltmin+b1,m3*T_meltplus+b3, m1, m3, m1*(T_melt*T_melt-T_meltmin*T_meltmin)/2+b1*(T_melt-T_meltmin)+m3*(T_meltplus*T_meltplus-T_melt*T_melt)/2+b3*(T_melt-T_meltplus)+h_melt};
+    parameter Real A_mat[5,5] = {{melt_band^2,-melt_band,sin(-fT*melt_band), cos(-fT*melt_band),1},
+                              {melt_band^2, melt_band, sin(fT*melt_band), cos(fT*melt_band),1},
+                              {-2*melt_band,1,fT*cos(-fT*melt_band),-fT*sin(-fT*melt_band),0},
+                              {2*melt_band,1,fT*cos(fT*melt_band),-fT*sin(fT*melt_band),0},
+                              {2*melt_band^3/3,0,-cos(fT*melt_band)/fT+cos(-fT*melt_band)/fT,sin(fT*melt_band)/fT-sin(-fT*melt_band)/fT,2*melt_band}};
+      // cp in the band is a polynomial in x = T - T_melt: same curve as in absolute T, but the 5x5 system is
+      // well conditioned (cond ~1e2-1e5 instead of ~1e12), so h and its derivative carry no round-off noise.
+        parameter Real b_mat[5] = {m1*T_meltmin+b1,m3*T_meltplus+b3, m1, m3, m1*(T_melt*T_melt-T_meltmin*T_meltmin)/2+b1*(T_melt-T_meltmin)+m3*(T_meltplus*T_meltplus-T_melt*T_melt)/2+b3*(T_meltplus-T_melt)+h_melt};
       Real x_mat[5];
 
       Modelica.Units.SI.Temperature dTmelt = T_meltplus-T_meltmin;
@@ -118,7 +122,7 @@ package PCM_HITB_DensityFactor "PCM_HITB_using_sin_and_cos"
       elseif state.T>T_meltplus then
         cp := m3*state.T+b3;
       else
-        cp := a*state.T^2+b*state.T+c*sin(fT*state.T)+d*cos(fT*state.T)+e;
+        cp := a*(state.T-T_melt)^2+b*(state.T-T_melt)+c*sin(fT*(state.T-T_melt))+d*cos(fT*(state.T-T_melt))+e;
       end if;
   end specificHeatCapacityCp;
 
