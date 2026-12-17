@@ -43,18 +43,16 @@ model CS_Calibrate2
   TRANSFORM.Controls.LimPID Q_Vessel_HT(
     controllerType=Modelica.Blocks.Types.SimpleController.PID,
     k=50,
-    Ti=15000,
+    Ti=100,
     Td=0.01,
     yMax=data.Q_PCM_HT_Max/2,
     yMin=0,
-    wp=1,
-    wd=1,
-    Ni=6,
+    Ni=1,
     initType=Modelica.Blocks.Types.Init.InitialOutput,
     xi_start=0,
     xd_start=0,
     y_start=400)
-    annotation (Placement(transformation(extent={{-20,-2},{0,18}})));
+    annotation (Placement(transformation(extent={{-20,0},{0,20}})));
 equation
 
   connect(booleanStep1.y,HP_Switch1. u2)
@@ -116,17 +114,18 @@ equation
       pattern=LinePattern.Dash,
       thickness=0.5));
   connect(actuatorBus.Vessel_Heat_Tape_Power,Q_Vessel_HT. y) annotation (Line(
-      points={{30,-100},{30,-76},{32,-76},{32,8},{1,8}},
+      points={{30,-100},{30,-76},{32,-76},{32,10},{1,10}},
       color={111,216,99},
       pattern=LinePattern.Dash,
       thickness=0.5));
   connect(sensorBus.T_PCM,Q_Vessel_HT. u_m) annotation (Line(
-      points={{-30,-100},{-104,-100},{-104,-34},{-10,-34},{-10,-4}},
+      points={{-30,-100},{-104,-100},{-104,-34},{-10,-34},{-10,-2}},
       color={239,82,82},
       pattern=LinePattern.Dash,
       thickness=0.5));
   connect(T_Vessel_Measure1.y,Q_Vessel_HT. u_s)
-    annotation (Line(points={{-55,8},{-22,8}},   color={0,0,127}));
+    annotation (Line(points={{-55,8},{-38,8},{-38,10},{-22,10}},
+                                                 color={0,0,127}));
 annotation(defaultComponentName="changeMe_CS", Icon(graphics={
         Text(
           extent={{-94,82},{94,74}},

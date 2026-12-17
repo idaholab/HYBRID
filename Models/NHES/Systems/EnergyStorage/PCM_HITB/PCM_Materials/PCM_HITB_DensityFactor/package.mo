@@ -7,8 +7,8 @@ package PCM_HITB_DensityFactor "PCM_HITB_using_sin_and_cos"
     T_min=273.15,
     T_max=1100);
   constant Modelica.Units.SI.Temperature T_melt = 450+273.15;
-  constant Modelica.Units.SI.Temperature T_meltmin = T_melt - 4;
-  constant Modelica.Units.SI.Temperature T_meltplus = T_melt + 4;
+  constant Modelica.Units.SI.Temperature T_meltmin = T_melt - 6;
+  constant Modelica.Units.SI.Temperature T_meltplus = T_melt + 6;
   constant Real m1(unit = "J/(kg.K.K)") = 0.194;
                                                  //Linear slope for Cp function at T<T_melt (solid)
   constant Real b1(unit = "J/(kg.K)") = 652.128;
@@ -39,9 +39,9 @@ package PCM_HITB_DensityFactor "PCM_HITB_using_sin_and_cos"
       parameter Real A_mat[5,5] = {{T_meltmin^2,T_meltmin,sin(fT*T_meltmin), cos(fT*T_meltmin),1},
                               {T_meltplus^2, T_meltplus, sin(fT*T_meltplus), cos(fT*T_meltplus),1},
                               {2*T_meltmin,1,fT*cos(fT*T_meltmin),-fT*sin(fT*T_meltmin),0},
-                              {2*T_meltplus,1,fT*cos(fT*T_meltplus),-fT*sin(fT*T_meltmin),0},
+                              {2*T_meltplus,1,fT*cos(fT*T_meltplus),-fT*sin(fT*T_meltplus),0},
                               {(T_meltplus^3-T_meltmin^3)/3,(T_meltplus^2-T_meltmin^2)/2,-cos(fT*T_meltplus)/fT+cos(fT*T_meltmin)/fT,sin(fT*T_meltplus)/fT-sin(fT*T_meltmin)/fT,T_meltplus-T_meltmin}};
-      parameter Real b_mat[5] = {m1*T_meltmin+b1,m3*T_meltplus+b3, m1, m3, m1*(T_melt*T_melt-T_meltmin*T_meltmin)/2+b1*(T_melt-T_meltmin)+m3*(T_meltplus*T_meltplus-T_melt*T_melt)/2+b3*(T_melt-T_meltplus)+h_melt};
+      parameter Real b_mat[5] = {m1*T_meltmin+b1,m3*T_meltplus+b3, m1, m3, m1*(T_melt*T_melt-T_meltmin*T_meltmin)/2+b1*(T_melt-T_meltmin)+m3*(T_meltplus*T_meltplus-T_melt*T_melt)/2+b3*(T_meltplus-T_melt)+h_melt};
       Real x_mat[5];
 
       Modelica.Units.SI.Temperature dTmelt = T_meltplus-T_meltmin;
@@ -56,11 +56,11 @@ package PCM_HITB_DensityFactor "PCM_HITB_using_sin_and_cos"
       Tuse:=min(max(state.T,T_meltmin),T_meltplus);
       h := h_melt*(Tuse-T_meltmin)/dTmelt+m1/2*min(T_melt^2,state.T^2)+b1*min(T_melt,state.T)+m3/2*(max(T_melt^2,state.T^2)-T_melt^2)+b3*(max(T_melt,state.T)-T_melt);
       if state.T<T_meltmin then
-        h := m1*state.T*state.T + b1*state.T;
+        h := m1*state.T*state.T/2 + b1*state.T;
       elseif state.T>T_meltplus then
-        h := m3*(state.T*state.T-T_meltplus*T_meltplus)+b3*(state.T-T_meltplus) + a*(T_meltplus^3-T_meltmin^3)/3+b*(T_meltplus^2-T_meltmin^2)/2+c/fT*(cos(fT*T_meltmin)-cos(fT*T_meltplus))+d/fT*(sin(fT*T_meltplus)-sin(fT*T_meltmin))+e*(T_meltplus-T_meltmin)+m1*T_meltmin*T_meltmin+b1*T_meltmin;
+        h := m3*(state.T*state.T-T_meltplus*T_meltplus)/2+b3*(state.T-T_meltplus) + a*(T_meltplus^3-T_meltmin^3)/3+b*(T_meltplus^2-T_meltmin^2)/2+c/fT*(cos(fT*T_meltmin)-cos(fT*T_meltplus))+d/fT*(sin(fT*T_meltplus)-sin(fT*T_meltmin))+e*(T_meltplus-T_meltmin)+m1*T_meltmin*T_meltmin/2+b1*T_meltmin;
       else
-        h := a*(state.T^3-T_meltmin^3)/3+b*(state.T^2-T_meltmin^2)/2+c/fT*(cos(fT*T_meltmin)-cos(fT*state.T))+d/fT*(sin(fT*state.T)-sin(fT*T_meltmin))+e*(state.T-T_meltmin)+m1*T_meltmin*T_meltmin+b1*T_meltmin;
+        h := a*(state.T^3-T_meltmin^3)/3+b*(state.T^2-T_meltmin^2)/2+c/fT*(cos(fT*T_meltmin)-cos(fT*state.T))+d/fT*(sin(fT*state.T)-sin(fT*T_meltmin))+e*(state.T-T_meltmin)+m1*T_meltmin*T_meltmin/2+b1*T_meltmin;
      end if;
   end specificEnthalpy;
 
@@ -99,9 +99,9 @@ package PCM_HITB_DensityFactor "PCM_HITB_using_sin_and_cos"
     parameter Real A_mat[5,5] = {{T_meltmin^2,T_meltmin,sin(fT*T_meltmin), cos(fT*T_meltmin),1},
                               {T_meltplus^2, T_meltplus, sin(fT*T_meltplus), cos(fT*T_meltplus),1},
                               {2*T_meltmin,1,fT*cos(fT*T_meltmin),-fT*sin(fT*T_meltmin),0},
-                              {2*T_meltplus,1,fT*cos(fT*T_meltplus),-fT*sin(fT*T_meltmin),0},
+                              {2*T_meltplus,1,fT*cos(fT*T_meltplus),-fT*sin(fT*T_meltplus),0},
                               {(T_meltplus^3-T_meltmin^3)/3,(T_meltplus^2-T_meltmin^2)/2,-cos(fT*T_meltplus)/fT+cos(fT*T_meltmin)/fT,sin(fT*T_meltplus)/fT-sin(fT*T_meltmin)/fT,T_meltplus-T_meltmin}};
-        parameter Real b_mat[5] = {m1*T_meltmin+b1,m3*T_meltplus+b3, m1, m3, m1*(T_melt*T_melt-T_meltmin*T_meltmin)/2+b1*(T_melt-T_meltmin)+m3*(T_meltplus*T_meltplus-T_melt*T_melt)/2+b3*(T_melt-T_meltplus)+h_melt};
+        parameter Real b_mat[5] = {m1*T_meltmin+b1,m3*T_meltplus+b3, m1, m3, m1*(T_melt*T_melt-T_meltmin*T_meltmin)/2+b1*(T_melt-T_meltmin)+m3*(T_meltplus*T_meltplus-T_melt*T_melt)/2+b3*(T_meltplus-T_melt)+h_melt};
       Real x_mat[5];
 
       Modelica.Units.SI.Temperature dTmelt = T_meltplus-T_meltmin;

@@ -1,0 +1,1259 @@
+#1
+char Aclass(3,24)
+Adymosim
+1.4
+Modelica experiment file
+
+
+#    Experiment parameters
+double experiment(7,1)
+       0                   # StartTime    Time at which integration starts
+                           #              (and linearization and trimming time)
+  2.5400000000000000E+05   # StopTime     Time at which integration stops
+       0                   # Increment    Communication step size, if > 0
+    2000                   # nInterval    Number of communication intervals, if > 0
+  1.0000000000000000E-04   # Tolerance    Relative precision of signals for
+                           #              simulation, linearization and trimming
+       0                   # MaxFixedStep Maximum step size of fixed step size
+                           #              integrators, if > 0.0
+       8                   # Algorithm    Integration algorithm as integer (1...28)
+                           #
+                           #             | model|       |        | dense | state |
+                           # Algorithm   | typ  | stiff | order  | output| event |
+                           # ------------+------+-------+--------+-------+-------+
+                           #  1 | deabm  |  ode |   no  |  1-12  |  yes  |   no  |
+                           #  2 | lsode1 |  ode |   no  |  1-12  |  yes  |   no  |
+                           #  3 | lsode2 |  ode |  yes  |  1-5   |  yes  |   no  |
+                           #  4 | lsodar |  ode |  both |1-12,1-5|  yes  |  yes  |
+                           #  5 | dopri5 |  ode |   no  |   5    |   no  |   no  |
+                           #  6 | dopri8 |  ode |   no  |   8    |   no  |   no  |
+                           #  7 | grk4t  |  ode |  yes  |   4    |   no  |   no  |
+                           #  8 | dassl  |  dae |  yes  |  1-5   |  yes  |  yes  |
+                           #  9 | odassl | hdae |  yes  |  1-5   |  yes  |  yes  |
+                           # 10 | mexx   | hdae |   no  |  2-24  |   no  |   no  |
+                           # 11 | euler  |  ode |   no  |   1    |   no  |  yes  |
+                           # 12 | rkfix2 |  ode |   no  |   2    |   no  |  yes  |
+                           # 13 | rkfix3 |  ode |   no  |   3    |   no  |  yes  |
+                           # 14 | rkfix4 |  ode |   no  |   4    |   no  |  yes  |
+                           #>=14| others |  ode |yes/no |  2-5   |   yes |  yes  |
+                           # ---+--------+------+-------+--------+-------+-------+
+                           # euler and rkfix have fixed stepsize.
+
+
+#    Method tuning parameters
+double method(27,1)
+       1                   # grid     type of communication time grid, defined by
+                           #          = 1: equidistant points ("Increment/nInterval")
+                           #          = 2: vector of grid points ("tgrid")
+                           #          = 3: variable step integrator (automatically)
+                           #          = 4: model (call of "increment" in Dymola, e.g.
+                           #                      incr=Time > 2 then 0 else 0.1
+                           #                      dummy=increment(incr))
+                           #          grid = 1,3 is stopped by "StopTime"
+                           #          grid = 2   is stopped by "tgrid(last)"
+                           #          grid = 4   runs forever (stopped by model)
+       1                   # nt       Use every NT time instant, if grid = 3
+       3                   # dense    1/2/3 restart/step/interpolate GRID points
+       1                   # evgrid   0/1 do not/save event points in comm. time grid
+       1                   # evu      0/1 U-discontinuity does not/trigger events
+       0                   # evuord       U-discontinuity order to consider (0,1,...)
+       0                   # error    0/1/2 One message/warning/error messages
+       0                   # jac      0/1 Compute jacobian numerically/by BLOCKJ
+       0                   # xd0c     0/1 Compute/set XD0
+       0                   # f3       0/1 Ignore/use F3 of HDAE (= index 1)
+       0                   # f4       0/1 Ignore/use F4 of HDAE (= index 2)
+       0                   # f5       0/1 Ignore/use F5 of HDAE (= invar.)
+       0                   # debug    flags for debug information (1<<0 uses pdebug) 
+     100                   # pdebug       priority of debug information (1...100)
+       0                   # fmax     Maximum number of evaluations of BLOCKF, if > 0
+       0                   # ordmax   Maximum allowed integration order, if > 0
+       0                   # hmax     Maximum absolute stepsize, if > 0
+       0                   # hmin     Minimum absolute stepsize, if > 0 (use with care!)
+       0                   # h0       Stepsize to be attempted on first step, if > 0
+  2.0000000000000000E-14   # teps     Bound to check, if 2 equal time instants
+  1.0000000000000000E-10   # eveps    Hysteresis epsilon at event points
+      20                   # eviter   Maximum number of event iterations
+  9.9999999999999995E-07   # delaym   Minimum time increment in delay buffers
+       1                   # fexcep   0/1 floating exception crashes/stops dymosim
+       1                   # tscale   clock-time = tscale*simulation-time, if grid = 5
+                           #          > 1: simulation too slow
+                           #          = 1: simulation-time = real-time
+                           #          < 1: simulation too fast
+       1                   # shared   (not used)
+    2473                   # memkey   (not used)
+
+
+#    Output parameters
+int settings(13,1)
+ 0                         # lprec    0/1 do not/store result data in double
+ 1                         # lx       0/1 do not/store x  (state variables)
+ 1                         # lxd      0/1 do not/store xd (derivative of states)
+ 1                         # lu       0/1 do not/store u  (input     signals)
+ 1                         # ly       0/1 do not/store y  (output    signals)
+ 0                         # lz       0/1 do not/store z  (indicator signals)
+ 1                         # lw       0/1 do not/store w  (auxiliary signals)
+ 1                         # la       0/1 do not/store a  (alias     signals)
+ 0                         # lperf    0/1 do not/store performance indicators
+ 0                         # levent   0/1 do not/store event point
+ 1                         # lres     0/1 do not/store results on result file
+ 0                         # lshare   0/1 do not/store info data for shared memory on dsshare.txt
+ 1                         # lform    0/1 ASCII/Matlab-binary storage format of results
+                           #              (for simulation/linearization; not for trimming)
+
+
+#    Names of initial variables
+char initialName(276,28)
+setpoint.k
+measurement.table[1, 1]
+measurement.table[1, 2]
+measurement.table[2, 1]
+measurement.table[2, 2]
+measurement.table[3, 1]
+measurement.table[3, 2]
+measurement.table[4, 1]
+measurement.table[4, 2]
+measurement.table[5, 1]
+measurement.table[5, 2]
+measurement.table[6, 1]
+measurement.table[6, 2]
+measurement.table[7, 1]
+measurement.table[7, 2]
+measurement.table[8, 1]
+measurement.table[8, 2]
+measurement.table[9, 1]
+measurement.table[9, 2]
+measurement.table[10, 1]
+measurement.table[10, 2]
+measurement.table[11, 1]
+measurement.table[11, 2]
+measurement.table[12, 1]
+measurement.table[12, 2]
+measurement.table[13, 1]
+measurement.table[13, 2]
+measurement.table[14, 1]
+measurement.table[14, 2]
+measurement.table[15, 1]
+measurement.table[15, 2]
+measurement.table[16, 1]
+measurement.table[16, 2]
+measurement.table[17, 1]
+measurement.table[17, 2]
+measurement.table[18, 1]
+measurement.table[18, 2]
+measurement.table[19, 1]
+measurement.table[19, 2]
+measurement.table[20, 1]
+measurement.table[20, 2]
+measurement.table[21, 1]
+measurement.table[21, 2]
+measurement.table[22, 1]
+measurement.table[22, 2]
+measurement.table[23, 1]
+measurement.table[23, 2]
+measurement.table[24, 1]
+measurement.table[24, 2]
+measurement.table[25, 1]
+measurement.table[25, 2]
+measurement.table[26, 1]
+measurement.table[26, 2]
+measurement.table[27, 1]
+measurement.table[27, 2]
+measurement.table[28, 1]
+measurement.table[28, 2]
+measurement.table[29, 1]
+measurement.table[29, 2]
+measurement.table[30, 1]
+measurement.table[30, 2]
+measurement.table[31, 1]
+measurement.table[31, 2]
+measurement.table[32, 1]
+measurement.table[32, 2]
+measurement.table[33, 1]
+measurement.table[33, 2]
+measurement.table[34, 1]
+measurement.table[34, 2]
+measurement.table[35, 1]
+measurement.table[35, 2]
+measurement.table[36, 1]
+measurement.table[36, 2]
+measurement.table[37, 1]
+measurement.table[37, 2]
+measurement.table[38, 1]
+measurement.table[38, 2]
+measurement.table[39, 1]
+measurement.table[39, 2]
+measurement.table[40, 1]
+measurement.table[40, 2]
+measurement.table[41, 1]
+measurement.table[41, 2]
+measurement.table[42, 1]
+measurement.table[42, 2]
+measurement.table[43, 1]
+measurement.table[43, 2]
+measurement.table[44, 1]
+measurement.table[44, 2]
+measurement.timeScale
+measurement.y
+measurement.offset
+measurement.startTime
+measurement.shiftTime
+measurement.a
+measurement.b
+measurement.last
+measurement.nextEvent
+measurement.nextEventScaled
+measurement.timeScaled
+old_PID.y
+old_PID.controlError
+old_PID.controllerType
+old_PID.with_FF
+old_PID.derMeas
+old_PID.k
+old_PID.Ti
+old_PID.Td
+old_PID.yb
+old_PID.k_s
+old_PID.k_m
+old_PID.k_ff
+old_PID.yMax
+old_PID.yMin
+old_PID.wp
+old_PID.wd
+old_PID.Ni
+old_PID.Nd
+old_PID.initType
+old_PID.xi_start
+old_PID.xd_start
+old_PID.y_start
+old_PID.strict
+old_PID.reset
+old_PID.y_reset
+old_PID.addP.u1
+old_PID.addP.u2
+old_PID.addP.y
+old_PID.addP.k1
+old_PID.addP.k2
+old_PID.P.k
+old_PID.P.y
+old_PID.gainPID.k
+old_PID.gainPID.u
+old_PID.gainPID.y
+old_PID.addPID.k1
+old_PID.addPID.k2
+old_PID.addPID.k3
+old_PID.addPID.u2
+old_PID.limiter.uMax
+old_PID.limiter.uMin
+old_PID.limiter.strict
+old_PID.limiter.homotopyType
+old_PID.limiter.u
+old_PID.Fzero.k
+old_PID.addFF.k1
+old_PID.addFF.k2
+old_PID.addFF.k3
+old_PID.gain_u_s.k
+old_PID.gain_u_m.k
+old_PID.null_bias.k
+old_PID.unitTime
+old_PID.with_I
+old_PID.with_D
+old_PID.y_reset_internal
+old_PID.addD.y
+old_PID.addD.k1
+old_PID.addD.k2
+old_PID.I.u
+old_PID.I.y
+old_PID.I.der(y)
+old_PID.I.k
+old_PID.I.initType
+old_PID.I.y_start
+old_PID.I.reset
+old_PID.I.y_reset
+old_PID.I.y_reset_internal
+old_PID.I.trigger_internal
+old_PID.D.k
+old_PID.D.T
+old_PID.D.initType
+old_PID.D.x_start
+old_PID.D.y_start
+old_PID.D.x
+old_PID.D.der(x)
+old_PID.D.zeroGain
+old_PID.addI.k1
+old_PID.addI.k2
+old_PID.addI.k3
+old_PID.addI.u3
+old_PID.addSat.y
+old_PID.addSat.k1
+old_PID.addSat.k2
+old_PID.gainTrack.k
+old_PID.switch_derKick.u2
+old_PID.derKick.k
+old_PID.derKick.y
+new_PID.y
+new_PID.controlError
+new_PID.controllerType
+new_PID.with_FF
+new_PID.derMeas
+new_PID.k
+new_PID.Ti
+new_PID.Td
+new_PID.yb
+new_PID.k_s
+new_PID.k_m
+new_PID.k_ff
+new_PID.yMax
+new_PID.yMin
+new_PID.wp
+new_PID.wd
+new_PID.Ni
+new_PID.Nd
+new_PID.initType
+new_PID.xi_start
+new_PID.xd_start
+new_PID.y_start
+new_PID.strict
+new_PID.reset
+new_PID.y_reset
+new_PID.addP.u1
+new_PID.addP.u2
+new_PID.addP.y
+new_PID.addP.k1
+new_PID.addP.k2
+new_PID.P.k
+new_PID.P.y
+new_PID.gainPID.k
+new_PID.gainPID.u
+new_PID.gainPID.y
+new_PID.addPID.k1
+new_PID.addPID.k2
+new_PID.addPID.k3
+new_PID.addPID.u2
+new_PID.limiter.uMax
+new_PID.limiter.uMin
+new_PID.limiter.strict
+new_PID.limiter.homotopyType
+new_PID.limiter.u
+new_PID.Fzero.k
+new_PID.addFF.k1
+new_PID.addFF.k2
+new_PID.addFF.k3
+new_PID.gain_u_s.k
+new_PID.gain_u_m.k
+new_PID.null_bias.k
+new_PID.unitTime
+new_PID.with_I
+new_PID.with_D
+new_PID.y_reset_internal
+new_PID.addD.y
+new_PID.addD.k1
+new_PID.addD.k2
+new_PID.I.u
+new_PID.I.y
+new_PID.I.der(y)
+new_PID.I.k
+new_PID.I.initType
+new_PID.I.y_start
+new_PID.I.reset
+new_PID.I.y_reset
+new_PID.I.y_reset_internal
+new_PID.I.trigger_internal
+new_PID.D.k
+new_PID.D.T
+new_PID.D.initType
+new_PID.D.x_start
+new_PID.D.y_start
+new_PID.D.x
+new_PID.D.der(x)
+new_PID.D.zeroGain
+new_PID.addI.k1
+new_PID.addI.k2
+new_PID.addI.k3
+new_PID.addI.u3
+new_PID.addSat.y
+new_PID.addSat.k1
+new_PID.addSat.k2
+new_PID.gainTrack.k
+new_PID.switch_derKick.u2
+new_PID.derKick.k
+new_PID.derKick.y
+y_diff
+y_absdiff
+
+double initialValue(276,6)
+ -1  6.7314999999999998E+02       0                       0                
+  1   280   # setpoint.k
+ -1       0                       0                       0                
+  1   280   # measurement.table[1, 1]
+ -1  8.9700000000000003E+01       0                       0                
+  1   280   # measurement.table[1, 2]
+ -1    1500                       0                       0                
+  1   280   # measurement.table[2, 1]
+ -1      93                       0                       0                
+  1   280   # measurement.table[2, 2]
+ -1    3000                       0                       0                
+  1   280   # measurement.table[3, 1]
+ -1     110                       0                       0                
+  1   280   # measurement.table[3, 2]
+ -1    6000                       0                       0                
+  1   280   # measurement.table[4, 1]
+ -1     151                       0                       0                
+  1   280   # measurement.table[4, 2]
+ -1    9758                       0                       0                
+  1   280   # measurement.table[5, 1]
+ -1  2.0659999999999999E+02       0                       0                
+  1   280   # measurement.table[5, 2]
+ -1   13406                       0                       0                
+  1   280   # measurement.table[6, 1]
+ -1  2.5819999999999999E+02       0                       0                
+  1   280   # measurement.table[6, 2]
+ -1   15230                       0                       0                
+  1   280   # measurement.table[7, 1]
+ -1     284                       0                       0                
+  1   280   # measurement.table[7, 2]
+ -1   17420                       0                       0                
+  1   280   # measurement.table[8, 1]
+ -1     304                       0                       0                
+  1   280   # measurement.table[8, 2]
+ -1   20120                       0                       0                
+  1   280   # measurement.table[9, 1]
+ -1     329                       0                       0                
+  1   280   # measurement.table[9, 2]
+ -1   23120                       0                       0                
+  1   280   # measurement.table[10, 1]
+ -1     357                       0                       0                
+  1   280   # measurement.table[10, 2]
+ -1   26120                       0                       0                
+  1   280   # measurement.table[11, 1]
+ -1     377                       0                       0                
+  1   280   # measurement.table[11, 2]
+ -1   30020                       0                       0                
+  1   280   # measurement.table[12, 1]
+ -1     392                       0                       0                
+  1   280   # measurement.table[12, 2]
+ -1   34220                       0                       0                
+  1   280   # measurement.table[13, 1]
+ -1     400                       0                       0                
+  1   280   # measurement.table[13, 2]
+ -1   40220                       0                       0                
+  1   280   # measurement.table[14, 1]
+ -1     405                       0                       0                
+  1   280   # measurement.table[14, 2]
+ -1   50120                       0                       0                
+  1   280   # measurement.table[15, 1]
+ -1     406                       0                       0                
+  1   280   # measurement.table[15, 2]
+ -1   60020                       0                       0                
+  1   280   # measurement.table[16, 1]
+ -1     406                       0                       0                
+  1   280   # measurement.table[16, 2]
+ -1   69020                       0                       0                
+  1   280   # measurement.table[17, 1]
+ -1     405                       0                       0                
+  1   280   # measurement.table[17, 2]
+ -1   80120                       0                       0                
+  1   280   # measurement.table[18, 1]
+ -1     405                       0                       0                
+  1   280   # measurement.table[18, 2]
+ -1   90320                       0                       0                
+  1   280   # measurement.table[19, 1]
+ -1     405                       0                       0                
+  1   280   # measurement.table[19, 2]
+ -1   93920                       0                       0                
+  1   280   # measurement.table[20, 1]
+ -1     409                       0                       0                
+  1   280   # measurement.table[20, 2]
+ -1   97220                       0                       0                
+  1   280   # measurement.table[21, 1]
+ -1     412                       0                       0                
+  1   280   # measurement.table[21, 2]
+ -1  1.0082000000000000E+05       0                       0                
+  1   280   # measurement.table[22, 1]
+ -1     417                       0                       0                
+  1   280   # measurement.table[22, 2]
+ -1  1.0472000000000000E+05       0                       0                
+  1   280   # measurement.table[23, 1]
+ -1     424                       0                       0                
+  1   280   # measurement.table[23, 2]
+ -1  1.0832000000000000E+05       0                       0                
+  1   280   # measurement.table[24, 1]
+ -1     430                       0                       0                
+  1   280   # measurement.table[24, 2]
+ -1  1.1222000000000000E+05       0                       0                
+  1   280   # measurement.table[25, 1]
+ -1     435                       0                       0                
+  1   280   # measurement.table[25, 2]
+ -1  1.1612000000000000E+05       0                       0                
+  1   280   # measurement.table[26, 1]
+ -1     440                       0                       0                
+  1   280   # measurement.table[26, 2]
+ -1  1.2002000000000000E+05       0                       0                
+  1   280   # measurement.table[27, 1]
+ -1     443                       0                       0                
+  1   280   # measurement.table[27, 2]
+ -1  1.2332000000000000E+05       0                       0                
+  1   280   # measurement.table[28, 1]
+ -1     445                       0                       0                
+  1   280   # measurement.table[28, 2]
+ -1  1.2602000000000000E+05       0                       0                
+  1   280   # measurement.table[29, 1]
+ -1     446                       0                       0                
+  1   280   # measurement.table[29, 2]
+ -1  1.3022000000000000E+05       0                       0                
+  1   280   # measurement.table[30, 1]
+ -1     447                       0                       0                
+  1   280   # measurement.table[30, 2]
+ -1  1.3802000000000000E+05       0                       0                
+  1   280   # measurement.table[31, 1]
+ -1     448                       0                       0                
+  1   280   # measurement.table[31, 2]
+ -1  1.6082000000000000E+05       0                       0                
+  1   280   # measurement.table[32, 1]
+ -1     449                       0                       0                
+  1   280   # measurement.table[32, 2]
+ -1  1.8212000000000000E+05       0                       0                
+  1   280   # measurement.table[33, 1]
+ -1     449                       0                       0                
+  1   280   # measurement.table[33, 2]
+ -1  1.8242000000000000E+05       0                       0                
+  1   280   # measurement.table[34, 1]
+ -1     448                       0                       0                
+  1   280   # measurement.table[34, 2]
+ -1  1.8932000000000000E+05       0                       0                
+  1   280   # measurement.table[35, 1]
+ -1     446                       0                       0                
+  1   280   # measurement.table[35, 2]
+ -1  1.9502000000000000E+05       0                       0                
+  1   280   # measurement.table[36, 1]
+ -1     431                       0                       0                
+  1   280   # measurement.table[36, 2]
+ -1  2.0072000000000000E+05       0                       0                
+  1   280   # measurement.table[37, 1]
+ -1     403                       0                       0                
+  1   280   # measurement.table[37, 2]
+ -1  2.0732000000000000E+05       0                       0                
+  1   280   # measurement.table[38, 1]
+ -1     380                       0                       0                
+  1   280   # measurement.table[38, 2]
+ -1  2.1482000000000000E+05       0                       0                
+  1   280   # measurement.table[39, 1]
+ -1     356                       0                       0                
+  1   280   # measurement.table[39, 2]
+ -1  2.2262000000000000E+05       0                       0                
+  1   280   # measurement.table[40, 1]
+ -1     335                       0                       0                
+  1   280   # measurement.table[40, 2]
+ -1  2.3102000000000000E+05       0                       0                
+  1   280   # measurement.table[41, 1]
+ -1     313                       0                       0                
+  1   280   # measurement.table[41, 2]
+ -1  2.4032000000000000E+05       0                       0                
+  1   280   # measurement.table[42, 1]
+ -1     292                       0                       0                
+  1   280   # measurement.table[42, 2]
+ -1  2.5022000000000000E+05       0                       0                
+  1   280   # measurement.table[43, 1]
+ -1     271                       0                       0                
+  1   280   # measurement.table[43, 2]
+ -1  2.5442000000000000E+05       0                       0                
+  1   280   # measurement.table[44, 1]
+ -1     262                       0                       0                
+  1   280   # measurement.table[44, 2]
+  0       1                  1.0000000000000001E-15 1.7976931348623157E+308
+  6   256   # measurement.timeScale
+  0       0                       0                       0                
+  6   256   # measurement.y
+ -1  2.7314999999999998E+02       0                       0                
+  1   280   # measurement.offset
+ -1       0                       0                       0                
+  1   280   # measurement.startTime
+  0       0                       0                       0                
+  6   256   # measurement.shiftTime
+  0       0                       0                       0                
+  6  1344   # measurement.a
+  0       0                       0                       0                
+  6  1344   # measurement.b
+  0       1                       0                       0                
+  6  1346   # measurement.last
+  0       0                       0                       0                
+  6  1352   # measurement.nextEvent
+  0       0                       0                       0                
+  6  1344   # measurement.nextEventScaled
+  0       0                       0                       0                
+  6  1280   # measurement.timeScaled
+  0       0                       0                       0                
+  6   256   # old_PID.y
+  0       0                       0                       0                
+  6   256   # old_PID.controlError
+  0       4                       1                       4                
+  6   258   # old_PID.controllerType
+  0       0                       0                       0                
+  6   257   # old_PID.with_FF
+  0       1                       0                       0                
+  6   257   # old_PID.derMeas
+ -1       1                       0                       0                
+  1   280   # old_PID.k
+ -1      30                  9.9999999999999997E-61 1.7976931348623157E+308
+  1   280   # old_PID.Ti
+ -1  5.0000000000000000E-01       0                 1.7976931348623157E+308
+  1   280   # old_PID.Td
+ -1       0                       0                       0                
+  1   280   # old_PID.yb
+ -1       1                       0                       0                
+  1   280   # old_PID.k_s
+ -1       1                       0                       0                
+  1   280   # old_PID.k_m
+ -1       1                       0                       0                
+  1   280   # old_PID.k_ff
+  0    1500                       0                       0                
+  6   256   # old_PID.yMax
+  0       0                       0                       0                
+  6   256   # old_PID.yMin
+ -1      50                       0                 1.7976931348623157E+308
+  1   280   # old_PID.wp
+ -1       5                       0                 1.7976931348623157E+308
+  1   280   # old_PID.wd
+ -1     300                  1.0000000000000000E-13 1.7976931348623157E+308
+  1   280   # old_PID.Ni
+ -1      10                  1.0000000000000000E-13 1.7976931348623157E+308
+  1   280   # old_PID.Nd
+  0       4                       1                       4                
+  6   258   # old_PID.initType
+  0       0                       0                       0                
+  6   256   # old_PID.xi_start
+ -1       0                       0                       0                
+  1   280   # old_PID.xd_start
+  0       0                       0                       0                
+  6   256   # old_PID.y_start
+  0       0                       0                       0                
+  6   257   # old_PID.strict
+  0       1                       1                       3                
+  6   258   # old_PID.reset
+  0       0                       0                       0                
+  6   256   # old_PID.y_reset
+  0       0                       0                       0                
+  6   256   # old_PID.addP.u1
+  0       0                       0                       0                
+  6   256   # old_PID.addP.u2
+  0       0                       0                       0                
+  6   256   # old_PID.addP.y
+  0       0                       0                       0                
+  6   256   # old_PID.addP.k1
+ -1      -1                       0                       0                
+  1   280   # old_PID.addP.k2
+ -1       1                       0                       0                
+  1   280   # old_PID.P.k
+  0       0                       0                       0                
+  6   256   # old_PID.P.y
+  0       1                       0                       0                
+  6   256   # old_PID.gainPID.k
+  0       0                       0                       0                
+  6   256   # old_PID.gainPID.u
+  0       0                       0                       0                
+  6   256   # old_PID.gainPID.y
+ -1       1                       0                       0                
+  1   280   # old_PID.addPID.k1
+ -1       1                       0                       0                
+  1   280   # old_PID.addPID.k2
+ -1       1                       0                       0                
+  1   280   # old_PID.addPID.k3
+  0       0                       0                       0                
+  6   256   # old_PID.addPID.u2
+  0       1                       0                       0                
+  6   256   # old_PID.limiter.uMax
+  0       0                       0                       0                
+  6   256   # old_PID.limiter.uMin
+  0       0                       0                       0                
+  6   257   # old_PID.limiter.strict
+  0       2                       1                       4                
+  6   258   # old_PID.limiter.homotopyType
+  0       0                       0                       0                
+  6   256   # old_PID.limiter.u
+ -1       0                       0                       0                
+  1   280   # old_PID.Fzero.k
+ -1       1                       0                       0                
+  1   280   # old_PID.addFF.k1
+ -1       1                       0                       0                
+  1   280   # old_PID.addFF.k2
+ -1       1                       0                       0                
+  1   280   # old_PID.addFF.k3
+  0       1                       0                       0                
+  6   256   # old_PID.gain_u_s.k
+  0       1                       0                       0                
+  6   256   # old_PID.gain_u_m.k
+  0       1                       0                       0                
+  6   256   # old_PID.null_bias.k
+  0       1                       0                       0                
+  6   768   # old_PID.unitTime
+  0       1                       0                       0                
+  6   769   # old_PID.with_I
+  0       1                       0                       0                
+  6   769   # old_PID.with_D
+  0       0                       0                       0                
+  6  1280   # old_PID.y_reset_internal
+  0       0                       0                       0                
+  6   256   # old_PID.addD.y
+  0       0                       0                       0                
+  6   256   # old_PID.addD.k1
+ -1      -1                       0                       0                
+  1   280   # old_PID.addD.k2
+  0       0                       0                       0                
+  6   256   # old_PID.I.u
+ -1       0                       0                       0                
+  2   272   # old_PID.I.y
+  0       0                       0                       0                
+  3   256   # old_PID.I.der(y)
+  0       0                       0                       0                
+  6   256   # old_PID.I.k
+  0       1                       1                       4                
+  6   258   # old_PID.I.initType
+  0       0                       0                       0                
+  6   256   # old_PID.I.y_start
+  0       1                       1                       3                
+  6   258   # old_PID.I.reset
+  0       0                       0                       0                
+  6   256   # old_PID.I.y_reset
+  0       0                       0                       0                
+  6  1280   # old_PID.I.y_reset_internal
+  0       0                       0                       0                
+  6  1281   # old_PID.I.trigger_internal
+  0       0                       0                       0                
+  6   256   # old_PID.D.k
+  0  9.9999999999999997E-61  9.9999999999999997E-61 1.7976931348623157E+308
+  6   256   # old_PID.D.T
+  0       2                       1                       4                
+  6   258   # old_PID.D.initType
+  0       0                       0                       0                
+  6   256   # old_PID.D.x_start
+ -1       0                       0                       0                
+  1   280   # old_PID.D.y_start
+ -1       0                       0                       0                
+  2   272   # old_PID.D.x
+  0       0                       0                       0                
+  3   256   # old_PID.D.der(x)
+  0       0                       0                       0                
+  6  1281   # old_PID.D.zeroGain
+ -1       1                       0                       0                
+  1   280   # old_PID.addI.k1
+ -1      -1                       0                       0                
+  1   280   # old_PID.addI.k2
+ -1       1                       0                       0                
+  1   280   # old_PID.addI.k3
+  0       0                       0                       0                
+  6   256   # old_PID.addI.u3
+  0       0                       0                       0                
+  6   256   # old_PID.addSat.y
+ -1       1                       0                       0                
+  1   280   # old_PID.addSat.k1
+ -1      -1                       0                       0                
+  1   280   # old_PID.addSat.k2
+  0       1                       0                       0                
+  6   256   # old_PID.gainTrack.k
+  0       1                       0                       0                
+  6   257   # old_PID.switch_derKick.u2
+  0       1                       0                       0                
+  6   257   # old_PID.derKick.k
+  0       1                       0                       0                
+  6   257   # old_PID.derKick.y
+  0       0                       0                       0                
+  6   256   # new_PID.y
+  0       0                       0                       0                
+  6   256   # new_PID.controlError
+  0       4                       1                       4                
+  6   258   # new_PID.controllerType
+  0       0                       0                       0                
+  6   257   # new_PID.with_FF
+  0       1                       0                       0                
+  6   257   # new_PID.derMeas
+ -1      50                       0                       0                
+  1   280   # new_PID.k
+ -1    1500                  9.9999999999999997E-61 1.7976931348623157E+308
+  1   280   # new_PID.Ti
+ -1  1.0000000000000000E-02       0                 1.7976931348623157E+308
+  1   280   # new_PID.Td
+ -1       0                       0                       0                
+  1   280   # new_PID.yb
+ -1       1                       0                       0                
+  1   280   # new_PID.k_s
+ -1       1                       0                       0                
+  1   280   # new_PID.k_m
+ -1       1                       0                       0                
+  1   280   # new_PID.k_ff
+  0    1500                       0                       0                
+  6   256   # new_PID.yMax
+  0       0                       0                       0                
+  6   256   # new_PID.yMin
+ -1       1                       0                 1.7976931348623157E+308
+  1   280   # new_PID.wp
+ -1       1                       0                 1.7976931348623157E+308
+  1   280   # new_PID.wd
+ -1       6                  1.0000000000000000E-13 1.7976931348623157E+308
+  1   280   # new_PID.Ni
+ -1      10                  1.0000000000000000E-13 1.7976931348623157E+308
+  1   280   # new_PID.Nd
+  0       4                       1                       4                
+  6   258   # new_PID.initType
+  0       0                       0                       0                
+  6   256   # new_PID.xi_start
+ -1       0                       0                       0                
+  1   280   # new_PID.xd_start
+  0       0                       0                       0                
+  6   256   # new_PID.y_start
+  0       0                       0                       0                
+  6   257   # new_PID.strict
+  0       1                       1                       3                
+  6   258   # new_PID.reset
+  0       0                       0                       0                
+  6   256   # new_PID.y_reset
+  0       0                       0                       0                
+  6   256   # new_PID.addP.u1
+  0       0                       0                       0                
+  6   256   # new_PID.addP.u2
+  0       0                       0                       0                
+  6   256   # new_PID.addP.y
+  0       0                       0                       0                
+  6   256   # new_PID.addP.k1
+ -1      -1                       0                       0                
+  1   280   # new_PID.addP.k2
+ -1       1                       0                       0                
+  1   280   # new_PID.P.k
+  0       0                       0                       0                
+  6   256   # new_PID.P.y
+  0       1                       0                       0                
+  6   256   # new_PID.gainPID.k
+  0       0                       0                       0                
+  6   256   # new_PID.gainPID.u
+  0       0                       0                       0                
+  6   256   # new_PID.gainPID.y
+ -1       1                       0                       0                
+  1   280   # new_PID.addPID.k1
+ -1       1                       0                       0                
+  1   280   # new_PID.addPID.k2
+ -1       1                       0                       0                
+  1   280   # new_PID.addPID.k3
+  0       0                       0                       0                
+  6   256   # new_PID.addPID.u2
+  0       1                       0                       0                
+  6   256   # new_PID.limiter.uMax
+  0       0                       0                       0                
+  6   256   # new_PID.limiter.uMin
+  0       0                       0                       0                
+  6   257   # new_PID.limiter.strict
+  0       2                       1                       4                
+  6   258   # new_PID.limiter.homotopyType
+  0       0                       0                       0                
+  6   256   # new_PID.limiter.u
+ -1       0                       0                       0                
+  1   280   # new_PID.Fzero.k
+ -1       1                       0                       0                
+  1   280   # new_PID.addFF.k1
+ -1       1                       0                       0                
+  1   280   # new_PID.addFF.k2
+ -1       1                       0                       0                
+  1   280   # new_PID.addFF.k3
+  0       1                       0                       0                
+  6   256   # new_PID.gain_u_s.k
+  0       1                       0                       0                
+  6   256   # new_PID.gain_u_m.k
+  0       1                       0                       0                
+  6   256   # new_PID.null_bias.k
+  0       1                       0                       0                
+  6   768   # new_PID.unitTime
+  0       1                       0                       0                
+  6   769   # new_PID.with_I
+  0       1                       0                       0                
+  6   769   # new_PID.with_D
+  0       0                       0                       0                
+  6  1280   # new_PID.y_reset_internal
+  0       0                       0                       0                
+  6   256   # new_PID.addD.y
+  0       0                       0                       0                
+  6   256   # new_PID.addD.k1
+ -1      -1                       0                       0                
+  1   280   # new_PID.addD.k2
+  0       0                       0                       0                
+  6   256   # new_PID.I.u
+ -1       0                       0                       0                
+  2   272   # new_PID.I.y
+  0       0                       0                       0                
+  3   256   # new_PID.I.der(y)
+  0       0                       0                       0                
+  6   256   # new_PID.I.k
+  0       1                       1                       4                
+  6   258   # new_PID.I.initType
+  0       0                       0                       0                
+  6   256   # new_PID.I.y_start
+  0       1                       1                       3                
+  6   258   # new_PID.I.reset
+  0       0                       0                       0                
+  6   256   # new_PID.I.y_reset
+  0       0                       0                       0                
+  6  1280   # new_PID.I.y_reset_internal
+  0       0                       0                       0                
+  6  1281   # new_PID.I.trigger_internal
+  0       0                       0                       0                
+  6   256   # new_PID.D.k
+  0  9.9999999999999997E-61  9.9999999999999997E-61 1.7976931348623157E+308
+  6   256   # new_PID.D.T
+  0       2                       1                       4                
+  6   258   # new_PID.D.initType
+  0       0                       0                       0                
+  6   256   # new_PID.D.x_start
+ -1       0                       0                       0                
+  1   280   # new_PID.D.y_start
+ -1       0                       0                       0                
+  2   272   # new_PID.D.x
+  0       0                       0                       0                
+  3   256   # new_PID.D.der(x)
+  0       0                       0                       0                
+  6  1281   # new_PID.D.zeroGain
+ -1       1                       0                       0                
+  1   280   # new_PID.addI.k1
+ -1      -1                       0                       0                
+  1   280   # new_PID.addI.k2
+ -1       1                       0                       0                
+  1   280   # new_PID.addI.k3
+  0       0                       0                       0                
+  6   256   # new_PID.addI.u3
+  0       0                       0                       0                
+  6   256   # new_PID.addSat.y
+ -1       1                       0                       0                
+  1   280   # new_PID.addSat.k1
+ -1      -1                       0                       0                
+  1   280   # new_PID.addSat.k2
+  0       1                       0                       0                
+  6   256   # new_PID.gainTrack.k
+  0       1                       0                       0                
+  6   257   # new_PID.switch_derKick.u2
+  0       1                       0                       0                
+  6   257   # new_PID.derKick.k
+  0       1                       0                       0                
+  6   257   # new_PID.derKick.y
+  0       0                       0                       0                
+  6   256   # y_diff
+  0       0                       0                       0                
+  6   256   # y_absdiff
+
+
+# Matrix with 6 columns defining the initial value calculation
+# (columns 5 and 6 are not utilized for the calculation but are
+#  reported by dymosim via dymosim -i for user convenience):
+#
+# column 1: Type of initial value
+#           = -2: special case: for continuing simulation (column 2 = value)
+#           = -1: fixed value (column 2 = fixed value)
+#           =  0: free value, i.e., no restriction (column 2 = initial value)
+#           >  0: desired value (column 1 = weight for optimization
+#                                column 2 = desired value)
+#                 use weight=1, since automatic scaling usually
+#                 leads to equally weighted terms
+# column 2: fixed, free or desired value according to column 1.
+# column 3: Minimum value (ignored, if Minimum >= Maximum).
+# column 4: Maximum value (ignored, if Minimum >= Maximum).
+#           Minimum and maximum restrict the search range in initial
+#           value calculation. They might also be used for scaling.
+# column 5: Category of variable.
+#           = 1: parameter.
+#           = 2: state.
+#           = 3: state derivative.
+#           = 4: output.
+#           = 5: input.
+#           = 6: auxiliary variable.
+# column 6: Data type of variable and flags according to dsBaseType
+#  <value>&3= 0: real.
+#  <value>&3= 1: boolean.
+#  <value>&3= 2: integer.
+#
+# Initial values are calculated according to the following procedure:
+#
+# Initial values are calculated according to the following procedure:
+#
+# - If parameters, states and inputs are FIXED, and other variables
+#   are FREE, the initialization is performed in the normal way.
+#
+# - If parameters and inputs are FIXED, and all other variables
+#   have special case for continue (-2 in 1st column), or FREE
+#   the initialization is ignored and variables are set to these values.
+#   This is intended to continue the simulation.
+#
+#   Which variables will be important for initialization and continue
+#   is indicated by value in column 6 & dsStartMasks.
+#
+char initialDescription(276,136)
+Constant output value
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Table matrix (time = first column; e.g., table=[0, 0; 1, 1; 2, 4])
+Time scale of first table column [s]
+Connector of Real output signal
+Offset of output signal y
+Output y = offset for time < startTime [s]
+Shift time of first table column [s]
+Interpolation coefficient a of actual interval (y=a*x+b)
+Interpolation coefficient b of actual interval (y=a*x+b)
+Last used lower grid index [:#(type=Integer)]
+Next event instant [s]
+Next scaled event instant [1]
+Scaled time [1]
+Connector of actuator output signal
+Control error (set point - measurement)
+Type of controller [:#(type=Modelica.Blocks.Types.SimpleController)]
+enable feed-forward input signal [:#(type=Boolean)]
+=true avoid derivative kick [:#(type=Boolean)]
+Controller gain: +/- for direct/reverse acting [1]
+Time constant of Integrator block [s]
+Time constant of Derivative block [s]
+Output bias. May improve simulation
+Setpoint input scaling: k_s*u_s. May improve simulation [1]
+Measurement input scaling: k_m*u_m. May improve simulation [1]
+Measurement input scaling: k_ff*u_ff. May improve simulation
+Upper limit of output
+Lower limit of output
+Set-point weight for Proportional block (0..1)
+Set-point weight for Derivative block (0..1)
+Ni*Ti is time constant of anti-windup compensation
+The higher Nd, the more ideal the derivative block
+Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output) [:#(type=Modelica.Blocks.Types.Init)]
+Initial or guess value value for integrator output (= integrator state)
+Initial or guess value for state of derivative block
+Initial value of output
+= true, if strict limits with noEvent(..) [:#(type=Boolean)]
+Type of controller output reset [:#(type=TRANSFORM.Types.Reset)]
+Value to which the controller output is reset if the boolean trigger has a rising edge, used if reset == TRANSFORM.Types.Reset.Parameter
+Connector of Real input signal 1
+Connector of Real input signal 2
+Connector of Real output signal
+Gain of input signal 1
+Gain of input signal 2
+Gain value multiplied with input signal [1]
+Output signal connector
+Gain value multiplied with input signal [1]
+Input signal connector
+Output signal connector
+Gain of input signal 1
+Gain of input signal 2
+Gain of input signal 3
+Connector of Real input signal 2
+Upper limits of input signals
+Lower limits of input signals
+= true, if strict limits with noEvent(..) [:#(type=Boolean)]
+Simplified model for homotopy-based initialization [:#(type=Modelica.Blocks.Types.LimiterHomotopy)]
+Connector of Real input signal
+Constant output value
+Gain of input signal 1
+Gain of input signal 2
+Gain of input signal 3
+Gain value multiplied with input signal [1]
+Gain value multiplied with input signal [1]
+Constant output value
+[s]
+[:#(type=Boolean)]
+[:#(type=Boolean)]
+Internal connector for controller output reset
+Connector of Real output signal
+Gain of input signal 1
+Gain of input signal 2
+Connector of Real input signal
+Connector of Real output signal
+der(Connector of Real output signal)
+Integrator gain [1]
+Type of initialization (1: no init, 2: steady state, 3,4: initial output) [:#(type=Modelica.Blocks.Types.Init)]
+Initial or guess value of output (= state)
+Type of integrator reset [:#(type=TRANSFORM.Types.Reset)]
+Value to which integrator is reset, used if reset = TRANSFORM.Types.Reset.Parameter
+Internal connector for integrator reset
+Needed to use conditional connector trigger [:#(type=Boolean)]
+Gains [1]
+Time constants (T>0 required; T=0 is ideal derivative block) [s]
+Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output) [:#(type=Modelica.Blocks.Types.Init)]
+Initial or guess value of state
+Initial value of output (= state)
+State of block
+der(State of block)
+[:#(type=Boolean)]
+Gain of input signal 1
+Gain of input signal 2
+Gain of input signal 3
+Connector of Real input signal 3
+Connector of Real output signal
+Gain of input signal 1
+Gain of input signal 2
+Gain value multiplied with input signal [1]
+Connector of Boolean input signal [:#(type=Boolean)]
+Constant output value [:#(type=Boolean)]
+Connector of Boolean output signal [:#(type=Boolean)]
+Connector of actuator output signal
+Control error (set point - measurement)
+Type of controller [:#(type=Modelica.Blocks.Types.SimpleController)]
+enable feed-forward input signal [:#(type=Boolean)]
+=true avoid derivative kick [:#(type=Boolean)]
+Controller gain: +/- for direct/reverse acting [1]
+Time constant of Integrator block [s]
+Time constant of Derivative block [s]
+Output bias. May improve simulation
+Setpoint input scaling: k_s*u_s. May improve simulation [1]
+Measurement input scaling: k_m*u_m. May improve simulation [1]
+Measurement input scaling: k_ff*u_ff. May improve simulation
+Upper limit of output
+Lower limit of output
+Set-point weight for Proportional block (0..1)
+Set-point weight for Derivative block (0..1)
+Ni*Ti is time constant of anti-windup compensation
+The higher Nd, the more ideal the derivative block
+Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output) [:#(type=Modelica.Blocks.Types.Init)]
+Initial or guess value value for integrator output (= integrator state)
+Initial or guess value for state of derivative block
+Initial value of output
+= true, if strict limits with noEvent(..) [:#(type=Boolean)]
+Type of controller output reset [:#(type=TRANSFORM.Types.Reset)]
+Value to which the controller output is reset if the boolean trigger has a rising edge, used if reset == TRANSFORM.Types.Reset.Parameter
+Connector of Real input signal 1
+Connector of Real input signal 2
+Connector of Real output signal
+Gain of input signal 1
+Gain of input signal 2
+Gain value multiplied with input signal [1]
+Output signal connector
+Gain value multiplied with input signal [1]
+Input signal connector
+Output signal connector
+Gain of input signal 1
+Gain of input signal 2
+Gain of input signal 3
+Connector of Real input signal 2
+Upper limits of input signals
+Lower limits of input signals
+= true, if strict limits with noEvent(..) [:#(type=Boolean)]
+Simplified model for homotopy-based initialization [:#(type=Modelica.Blocks.Types.LimiterHomotopy)]
+Connector of Real input signal
+Constant output value
+Gain of input signal 1
+Gain of input signal 2
+Gain of input signal 3
+Gain value multiplied with input signal [1]
+Gain value multiplied with input signal [1]
+Constant output value
+[s]
+[:#(type=Boolean)]
+[:#(type=Boolean)]
+Internal connector for controller output reset
+Connector of Real output signal
+Gain of input signal 1
+Gain of input signal 2
+Connector of Real input signal
+Connector of Real output signal
+der(Connector of Real output signal)
+Integrator gain [1]
+Type of initialization (1: no init, 2: steady state, 3,4: initial output) [:#(type=Modelica.Blocks.Types.Init)]
+Initial or guess value of output (= state)
+Type of integrator reset [:#(type=TRANSFORM.Types.Reset)]
+Value to which integrator is reset, used if reset = TRANSFORM.Types.Reset.Parameter
+Internal connector for integrator reset
+Needed to use conditional connector trigger [:#(type=Boolean)]
+Gains [1]
+Time constants (T>0 required; T=0 is ideal derivative block) [s]
+Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output) [:#(type=Modelica.Blocks.Types.Init)]
+Initial or guess value of state
+Initial value of output (= state)
+State of block
+der(State of block)
+[:#(type=Boolean)]
+Gain of input signal 1
+Gain of input signal 2
+Gain of input signal 3
+Connector of Real input signal 3
+Connector of Real output signal
+Gain of input signal 1
+Gain of input signal 2
+Gain value multiplied with input signal [1]
+Connector of Boolean input signal [:#(type=Boolean)]
+Constant output value [:#(type=Boolean)]
+Connector of Boolean output signal [:#(type=Boolean)]
+new - old output
+|new - old|
+

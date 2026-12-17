@@ -1,0 +1,10 @@
+ 
+Compiling and linking the model (Visual C++). 
+ 
+dsmodel.c
+dsmodel.c(438): warning C4018: '<': signed/unsigned mismatch
+dsmodel.c(509): warning C4018: '<': signed/unsigned mismatch
+   Creating library dymosim.lib and object dymosim.exp
+ 
+Successful generation of Dymosim. 
+ 

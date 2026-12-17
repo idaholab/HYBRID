@@ -1,0 +1,32 @@
+Log-file of program ./dymosim
+(generated: Fri Nov 20 14:50:03 2026)
+
+dymosim started
+... "NHES.Systems.EnergyStorage.PCM_HITB.CS.CS_PID_Compare" simulating
+... "dsin.txt" loading (dymosim input file)
+... "CS_PID_Compare.mat" creating (simulation result file)
+
+Integration started at T = 0 using integration method DASSL
+(DAE multi-step solver (dassl/dasslrt of Petzold modified by Dassault Systemes))
+
+Integration terminated successfully at T = 254000
+   CPU-time for integration                : 0.007 seconds
+   CPU-time for one grid interval          : 0.0035 milliseconds
+   CPU-time for initialization             : 0 seconds
+   Number of result points                 : 2106
+   Number of grid points                   : 2001
+   Number of accepted steps                : 1079
+   Number of f-evaluations (dynamics)      : 1722
+   Number of crossing function evaluations : 3190
+   Number of Jacobian-evaluations          : 657
+   Number of model time events             : 42
+   Number of input time events             : 0
+   Number of state events                  : 10
+   Number of step events                   : 0
+   Minimum integration stepsize            : 0.000179
+   Maximum integration stepsize            : 3.82e+03
+   Maximum integration order               : 5
+Calling terminal section
+... "dsfinal.txt" creating (final states)
+
+SUCCESSFUL simulation of NHES.Systems.EnergyStorage.PCM_HITB.CS.CS_PID_Compare

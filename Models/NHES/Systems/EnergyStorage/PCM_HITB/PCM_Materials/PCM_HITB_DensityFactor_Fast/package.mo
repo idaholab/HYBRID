@@ -1,0 +1,111 @@
+within NHES.Systems.EnergyStorage.PCM_HITB.PCM_Materials;
+package PCM_HITB_DensityFactor_Fast "PCM_HITB_using_sin_and_cos (coefficients elevated to package constants)"
+  //Cp(T)_melting = a*T^2+b*T+c*sin(k*T)+d*cos(k*T)+e
+  //Coefficients a..e depend only on constants, so the 5x5 solve is done once at
+  //translation time at the package level rather than on every property call.
+  extends TRANSFORM.Media.Interfaces.Solids.PartialSimpleAlloy(
+    mediumName="GenericSolid",
+    T_min=273.15,
+    T_max=1100);
+  constant Modelica.Units.SI.Temperature T_melt = 450+273.15;
+  constant Modelica.Units.SI.Temperature T_meltmin = T_melt - 6;
+  constant Modelica.Units.SI.Temperature T_meltplus = T_melt + 6;
+  constant Real m1(unit = "J/(kg.K.K)") = 0.194;
+                                                 //Linear slope for Cp function at T<T_melt (solid)
+  constant Real b1(unit = "J/(kg.K)") = 652.128;
+                                                 //Cp at T=0, y-intercept value for solid state
+  constant Real m3(unit = "J/(kg.K.K)") = -0.194;
+                                                  //Linear slope for Cp function at T>T_melt (liquid)
+  constant Real b3(unit = "J/(kg.K)") = 1188.57;
+                                                 //y-intercept during liquid state
+  constant Real h_melt(unit = "J/kg") = 160000;
+                                                //latent heat of fusion
+  constant Real fT(unit = "1/K") = Modelica.Constants.pi/(T_meltplus-T_meltmin);
+                                                                                  //melt-window blend frequency
+  constant Real density_mult = 0.55 annotation(Dialog(tab = "General"));
+
+  // ---- Melt-window Cp blend coefficients (Eqs. 2b, 3-7) ----
+  // A_mat * [a,b,c,d,e]' = b_mat ; all entries depend only on constants above,
+  // so this is evaluated once at translation time.
+protected
+  constant Real A_mat[5,5] = {{T_meltmin^2, T_meltmin, sin(fT*T_meltmin), cos(fT*T_meltmin), 1},
+                              {T_meltplus^2, T_meltplus, sin(fT*T_meltplus), cos(fT*T_meltplus), 1},
+                              {2*T_meltmin, 1, fT*cos(fT*T_meltmin), -fT*sin(fT*T_meltmin), 0},
+                              {2*T_meltplus, 1, fT*cos(fT*T_meltplus), -fT*sin(fT*T_meltplus), 0},
+                              {(T_meltplus^3-T_meltmin^3)/3, (T_meltplus^2-T_meltmin^2)/2,
+                               -cos(fT*T_meltplus)/fT+cos(fT*T_meltmin)/fT,
+                               sin(fT*T_meltplus)/fT-sin(fT*T_meltmin)/fT, T_meltplus-T_meltmin}};
+  constant Real b_mat[5] = {m1*T_meltmin+b1,
+                            m3*T_meltplus+b3,
+                            m1,
+                            m3,
+                            m1*(T_melt*T_melt-T_meltmin*T_meltmin)/2 + b1*(T_melt-T_meltmin)
+                            + m3*(T_meltplus*T_meltplus-T_melt*T_melt)/2 + b3*(T_meltplus-T_melt) + h_melt};
+  constant Real coeff[5] = Modelica.Math.Matrices.solve(A_mat, b_mat);
+public
+  constant Real a(unit = "J/(kg.K.K.K)") = coeff[1];
+  constant Real b(unit = "J/(kg.K.K)") = coeff[2];
+  constant Real c(unit = "J/(kg.K)") = coeff[3];
+  constant Real d(unit = "J/(kg.K)") = coeff[4];
+  constant Real e(unit = "J/(kg.K)") = coeff[5];
+
+  redeclare function extends specificEnthalpy
+    "Specific enthalpy"
+  protected
+      Modelica.Units.SI.Temperature dTmelt = T_meltplus-T_meltmin;
+      Modelica.Units.SI.Temperature Tuse;
+  algorithm
+      Tuse:=min(max(state.T,T_meltmin),T_meltplus);
+      if state.T<T_meltmin then
+        h := m1*state.T*state.T/2 + b1*state.T;
+      elseif state.T>T_meltplus then
+        h := m3*(state.T*state.T-T_meltplus*T_meltplus)/2+b3*(state.T-T_meltplus) + a*(T_meltplus^3-T_meltmin^3)/3+b*(T_meltplus^2-T_meltmin^2)/2+c/fT*(cos(fT*T_meltmin)-cos(fT*T_meltplus))+d/fT*(sin(fT*T_meltplus)-sin(fT*T_meltmin))+e*(T_meltplus-T_meltmin)+m1*T_meltmin*T_meltmin/2+b1*T_meltmin;
+      else
+        h := a*(state.T^3-T_meltmin^3)/3+b*(state.T^2-T_meltmin^2)/2+c/fT*(cos(fT*T_meltmin)-cos(fT*state.T))+d/fT*(sin(fT*state.T)-sin(fT*T_meltmin))+e*(state.T-T_meltmin)+m1*T_meltmin*T_meltmin/2+b1*T_meltmin;
+     end if;
+  end specificEnthalpy;
+
+  redeclare function extends density
+    "Density"
+  protected
+    Modelica.Units.SI.Density solid;
+    Modelica.Units.SI.Density liquid;
+  algorithm
+    solid := 2380*density_mult;
+    liquid := 2380*density_mult;
+    //d := 0.5*(Modelica.Math.tanh(2*Modelica.Constants.pi*(state.T-T_melt)/(T_meltplus-T_meltmin))+1)*liquid + 0.5*(Modelica.Math.tanh(-2*Modelica.Constants.pi*(state.T-T_melt)/(T_meltplus-T_meltmin))+1)*solid;
+    d := solid + 0.5*(Modelica.Math.tanh(2*Modelica.Constants.pi*(state.T-T_melt)/(T_meltplus-T_meltmin))+1)*(liquid-solid);
+  end density;
+
+  redeclare function extends thermalConductivity
+    "Thermal conductivity"
+  protected
+    Modelica.Units.SI.ThermalConductivity solid;
+    Modelica.Units.SI.ThermalConductivity liquid;
+  algorithm
+    solid := 22.5;
+    liquid := 22.5*0.7;
+    //lambda := 0.5*(Modelica.Math.tanh(2*Modelica.Constants.pi*(state.T-T_melt)/(T_meltplus-T_meltmin))+1)*liquid + 0.5*(Modelica.Math.tanh(-2*Modelica.Constants.pi*(state.T-T_melt)/(T_meltplus-T_meltmin))+1)*solid;
+    lambda := solid + 0.5*(Modelica.Math.tanh(2*Modelica.Constants.pi*(state.T-T_melt)/(T_meltplus-T_meltmin))+1)*(liquid-solid);
+  end thermalConductivity;
+
+  redeclare function extends specificHeatCapacityCp
+    "Specific heat capacity"
+  algorithm
+      if state.T<T_meltmin then
+        cp := m1*state.T+b1;
+      elseif state.T>T_meltplus then
+        cp := m3*state.T+b3;
+      else
+        cp := a*state.T^2+b*state.T+c*sin(fT*state.T)+d*cos(fT*state.T)+e;
+      end if;
+  end specificHeatCapacityCp;
+
+  redeclare function extends linearExpansionCoefficient
+    "Linear expansion coefficient"
+  protected   Real solid(unit = "1/K") = 0;
+              Real liquid(unit = "1/K") = 2.2e-5;
+  algorithm
+    alpha := 0.5*(Modelica.Math.tanh(Modelica.Constants.pi*(state.T-T_meltmin)/(T_meltplus-T_melt))+1)*liquid;
+  end linearExpansionCoefficient;
+end PCM_HITB_DensityFactor_Fast;

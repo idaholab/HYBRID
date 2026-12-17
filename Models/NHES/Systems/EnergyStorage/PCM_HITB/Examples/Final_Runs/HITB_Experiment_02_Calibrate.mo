@@ -71,7 +71,8 @@ extends Modelica.Icons.Example;
     redeclare package Insulation_Material_Inner = PCM_Materials.Insulator,
     redeclare package Insulation_Material_Outer =
         PCM_Materials.Insulator_aerogel,
-    redeclare package PCM_Material = PCM_Materials.PCM_HITB_DensityFactor)
+    redeclare package PCM_Material =
+        NHES.Systems.EnergyStorage.PCM_HITB.PCM_Materials.PCM_HITB_DensityFactor_Fast)
     annotation (Placement(transformation(extent={{142,-60},{44,42}})));
 
   Guide_Tube_New_Air_Inputs Lower_Guide_Tube(
@@ -309,8 +310,9 @@ extends Modelica.Icons.Example;
     offset=273.15,
     shiftTime=-8900)
     annotation (Placement(transformation(extent={{138,92},{158,112}})));
-  Modelica.Blocks.Sources.RealExpression T_Vessel_Measure(y=PCM_Core.T_TCs[4])
-    annotation (Placement(transformation(extent={{-86,90},{-66,110}})));
+  Modelica.Blocks.Sources.RealExpression T_Vessel_Measure(y=PCM_Core.PCM_Outer[
+        5, 3].material.T)
+    annotation (Placement(transformation(extent={{-86,98},{-66,118}})));
   Modelica.Blocks.Sources.RealExpression T_Vessel_Measure1(y=PCM_Core.T_TCs[9])
     annotation (Placement(transformation(extent={{138,92},{158,72}})));
   Components.RMSE_Calculator rMSE_Calculator
@@ -393,7 +395,7 @@ equation
     annotation (Line(points={{13.2143,21.8},{0,21.8},{0,22.5},{-3.3,22.5}},
                                                      color={0,0,127}));
   connect(sensorBus.T_PCM, T_Vessel_Measure.y) annotation (Line(
-      points={{-30,100},{-65,100}},
+      points={{-30,100},{-48,100},{-48,108},{-65,108}},
       color={239,82,82},
       pattern=LinePattern.Dash,
       thickness=0.5));

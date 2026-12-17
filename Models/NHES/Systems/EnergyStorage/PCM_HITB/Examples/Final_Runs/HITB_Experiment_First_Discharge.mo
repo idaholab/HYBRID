@@ -71,7 +71,7 @@ extends Modelica.Icons.Example;
     redeclare package Insulation_Material_Inner = PCM_Materials.Insulator,
     redeclare package Insulation_Material_Outer =
         PCM_Materials.Insulator_aerogel,
-    redeclare package PCM_Material = PCM_Materials.PCM_HITB_DensityFactor)
+    redeclare package PCM_Material = PCM_Materials.PCM_HITB_DensityFactor_Fast)
     annotation (Placement(transformation(extent={{142,-60},{44,42}})));
 
   Guide_Tube_New_Air_Inputs Lower_Guide_Tube(
@@ -626,7 +626,8 @@ extends Modelica.Icons.Example;
   Components.Position_Calculator Signal_Position_Upper(l_experiment=
         l_experiment, l_HITB=l_HITB)
     annotation (Placement(transformation(extent={{86,92},{100,106}})));
-  Modelica.Blocks.Sources.RealExpression T_Vessel_Measure(y=PCM_Core.T_TCs[4])
+  Modelica.Blocks.Sources.RealExpression T_Vessel_Measure(y=PCM_Core.PCM_Outer[5,
+        3].material.T)
     annotation (Placement(transformation(extent={{-90,90},{-70,110}})));
   Modelica.Blocks.Sources.RealExpression T_Vessel_Measure1(y=PCM_Core.T_TCs[4])
     annotation (Placement(transformation(extent={{-118,28},{-98,48}})));
